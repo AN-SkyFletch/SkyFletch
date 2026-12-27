@@ -21,7 +21,7 @@ To start again with a different Supabase project, run all of `schema.sql` once i
 **Never** put a secret key (`sb_secret_...`) or `service_role` key in these files, a message or a screenshot. It opens the whole database. The publishable key is meant to be public.
 
 ### Emails
-Until you connect an email sender, Supabase only emails people on your own Supabase team. Everyone else gets no confirmation or password link. With "Confirm email" off, people can sign up without an email, but a forgotten password cannot be reset and nobody proves they own the address they typed. To fix both, set up Custom SMTP in the Authentication settings with a sender address that does not show your name, then turn "Confirm email" back on.
+Until you connect an email sender, Supabase only emails people on your own Supabase team. Everyone else gets no confirmation or password link. With "Confirm email" off, people can sign up without confirming their email, but a forgotten password cannot be reset and nobody proves they own the address they typed. To fix both, set up Custom SMTP in the Authentication settings with a sender address that does not show your name, then turn "Confirm email" back on.
 
 ### Looking after the gallery
 Reports appear in Table Editor > reports. To take a rocket down, open it in the designs table and set `hidden` to true. To remove a person, delete them in Authentication > Users.
