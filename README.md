@@ -21,7 +21,12 @@ To start again with a different Supabase project, run all of `schema.sql` once i
 **Never** put a secret key (`sb_secret_...`) or `service_role` key in these files, a message or a screenshot. It opens the whole database. The publishable key is meant to be public.
 
 ### Emails
-Until you connect an email sender, Supabase only emails people on your own Supabase team. Everyone else gets no confirmation or password link. With "Confirm email" off, people can sign up without confirming their email, but a forgotten password cannot be reset and nobody proves they own the address they typed. To fix both, set up Custom SMTP in the Authentication settings with a sender address that does not show your name, then turn "Confirm email" back on.
+Until an email sender is connected, Supabase only emails people on your own Supabase team, so other visitors cannot reset a forgotten password. To connect a free one:
+1. Make a new Gmail account just for the site, with a name and address that do not show your real name. Turn on 2-Step Verification, then make an app password at myaccount.google.com/apppasswords.
+2. In Supabase, open Authentication > SMTP and turn on custom SMTP. Sender email and username: the new Gmail address. Sender name: SkyFletch. Host: `smtp.gmail.com`. Port: `465`. Password: the app password.
+3. Try "Forgot your password?" on the site. Once the email arrives, turn "Confirm email" on.
+
+The app password belongs only in Supabase, never in these files.
 
 ### Looking after the gallery
 Reports appear in Table Editor > reports. To take a rocket down, open it in the designs table and set `hidden` to true. To remove a person, delete them in Authentication > Users.
