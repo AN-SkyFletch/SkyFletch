@@ -6,9 +6,7 @@ const LIB = 'vendor/supabase.js', SRI = 'sha384-FwcSWLQVADltHPNUvAcFYVAWQOxfo21+
 let sb = null, user = null, name = '', mode = 'up', mine = null, sort = 'updated_at', page = 0, shared = [], wantNew = false, ready = null;
 const COLS = 'id,name,design,altitude_m,motor,is_public,updated_at,user_id', PER = 24;
 
-// Links in emails come back with a token after the #. Take it before the page switcher rewrites the address.
-const back = /access_token=|error_description=/.test(location.hash) ? new URLSearchParams(location.hash.slice(1)) : null;
-if (back) history.replaceState(null, '', location.pathname + '#account');
+const back = window.EMAIL_LINK || null; // set by link.js
 
 const start = () => ready || (ready = new Promise((ok, no) => { const s = document.createElement('script'); s.src = LIB; s.integrity = SRI; s.crossOrigin = 'anonymous'; s.onload = ok; s.onerror = no; document.head.append(s); }).then(async () => {
   sb = supabase.createClient(C.supabaseUrl.replace(/\/+$/, ''), C.supabaseKey, { auth: { detectSessionInUrl: false, flowType: 'implicit' } });
