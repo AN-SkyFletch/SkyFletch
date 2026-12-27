@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://*.supabase.co; worker-src 'self' blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<title>SkyFletch</title>
+<meta name="description" content="Design a model rocket in 3D, test it in a physics-based launch, and get an illustrated manual to build it. Free, in your browser.">
+<meta property="og:title" content="SkyFletch: design, fly and build model rockets"><meta property="og:type" content="website"><meta property="og:image" content="img-hero.jpg">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%277%27 fill=%27%2317212b%27/%3E%3Cg transform=%27translate(4 4) scale(.75)%27%3E%3Cpath d=%27M29 3L17 8.500C10 11.700 7 14.500 5.500 19H16.500L21 13H15.500z%27 fill=%27%23fff%27/%3E%3Cpath d=%27M3 29L15 23.500C22 20.300 25 17.500 26.500 13H22.500L18 21H10.500z%27 fill=%27%23ff7a55%27/%3E%3C/g%3E%3C/svg%3E">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="vendor/barlow.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#1d2024);--ink:light-dark(#17212b,#eef0ee);--dim:light-dark(#56616b,#a9b2b8);--line:light-dark(#dcdad2,#383d43);--soft:light-dark(#efede5,#292d32);--hot:light-dark(#c8371b,#ff7a55);--on:light-dark(#fff,#1b1410);--good:light-dark(#1b7a4b,#6fd39f);--warn:light-dark(#9a6200,#f1bd55);--blue:light-dark(#1d62a8,#83bdf2);--sky:light-dark(#9fcdea,#54486b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+button,select,input,textarea{font:inherit;color:inherit}
+button{background:var(--soft);border:0;border-radius:6px;min-height:36px;padding:6px 12px;cursor:pointer;font-weight:600}
+button:hover{background:var(--line)}button:disabled{opacity:.45;cursor:default}
+button.go{background:var(--hot);color:var(--on)}button.go:hover{filter:brightness(1.08)}
+input,select,textarea{background:var(--bg);border:1px solid var(--line);border-radius:6px;min-height:34px;padding:4px 8px;width:100%}
+input[type=range]{accent-color:var(--hot);padding:0;border:0;min-height:26px;background:none}
+input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--hot);margin:0}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.15;font-weight:700}h2{font-size:18px}h3{font-size:15px}p{margin:0}
+.dim{color:var(--dim)}.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--hot)}
+[hidden]{display:none!important}
+a{color:var(--blue)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#app{height:100%;display:grid;grid-template-rows:auto minmax(0,1fr)}
+#bar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;padding:8px 16px;border-bottom:1px solid var(--line)}
+#logo{background:none;padding:0 4px 0 0;display:flex;align-items:center;gap:8px;color:var(--ink)}#logo svg{width:28px;height:28px}#logo b{font-size:21px;font-weight:700}#bar.home #dname,#bar.home .r>:not(#gob,#acct,#login){display:none}#bar.mem #dname,#bar.mem .r>:not(#acct,#login){display:none}#bar:not(.home,.mem) #login{display:none}#acct{max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#bar:not(.home) #gob{display:none}#bar nav{display:flex;gap:2px}
+#bar nav button{background:none;border-radius:0;border-bottom:3px solid transparent;padding:6px 10px}
+#bar nav button[aria-selected=true]{border-color:var(--hot)}
+#dname{width:180px;font-weight:600}#bar .r{margin-left:auto;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+#bar select{width:auto}
+</style>
+<div id="app">
+<header id="bar" class="home"><button id="logo" data-tab="home" aria-label="SkyFletch home"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M29 3L17 8.500C10 11.700 7 14.500 5.500 19H16.500L21 13H15.500z" fill="currentColor"/><path d="M3 29L15 23.500C22 20.300 25 17.500 26.500 13H22.500L18 21H10.500z" fill="var(--hot)"/></svg><b>SkyFletch</b></button><input id="dname" aria-label="Rocket name" maxlength="60">
+<nav role="tablist" aria-label="Pages"><button role="tab" data-tab="home" aria-selected="true">Home</button><button role="tab" data-tab="build">Build</button><button role="tab" data-tab="fly">Fly</button><button role="tab" data-tab="results">Results</button><button role="tab" data-tab="instructions">Instructions</button><button role="tab" data-tab="gallery">Gallery</button><button role="tab" data-tab="accuracy">Data</button></nav>
+<div class="r"><button class="go" id="gob" data-go="build">Start building</button><button class="go" id="golaunch">Launch</button><button id="undo" title="Undo (Ctrl+Z)">Undo</button><button id="redo" title="Redo (Ctrl+Shift+Z)">Redo</button><button id="files">Designs</button><button id="cadb0" data-cad title="Open a rocket made in a CAD program">Import CAD</button><select id="units" aria-label="Units"><option value="us">US units</option><option value="si">Metric</option></select><button id="login" style="background:none">Log in</button><button id="acct" title="Sign up or log in">Sign up</button></div></header>
+
+<style>
+#work{position:relative;display:grid;grid-template-columns:268px minmax(0,1fr) 312px;min-height:0}
+#work>aside{overflow-y:auto;padding:14px;background:var(--bg);display:flex;flex-direction:column;gap:14px}
+#left{border-right:1px solid var(--line)}#right{border-left:1px solid var(--line)}
+#view{display:flex;flex-direction:column;min-height:0}#stage{position:relative;flex:1;overflow:hidden;min-height:0;background:light-dark(#e9edf0,#24282c)}
+#stage canvas{display:block;position:absolute;inset:0;touch-action:none}
+#dims{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#dims text{font:600 13px Barlow,sans-serif;fill:#14202b;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round}
+#dims line,#dims path{stroke:#14202b;stroke-width:1.3;fill:none}
+#dims.stu text{fill:var(--ink);stroke:light-dark(#f3f6f8,#262b30);font-weight:600}#dims.stu line,#dims.stu path{stroke:var(--dim);stroke-width:1.1}#dims.stu .ar{fill:var(--dim);stroke:none}#dims.stu .ex{stroke-width:.8;opacity:.6}#dims.stu line.ru{opacity:.6}#dims.stu text.ru{font-size:13px;font-weight:500;fill:var(--dim)}#dims.stu line.sp{stroke:var(--line);stroke-width:1.5}
+#dims .hd{fill:#fff;stroke:#c8371b;stroke-width:3}#dims .sb{fill:#c8371b14;stroke:#c8371b;stroke-width:1.8}#dims.stu text.cg{fill:var(--blue)}#dims.stu text.cp{fill:var(--hot)}#dims.stu text.hv{font-size:14px}
+#vt{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:4px;right:12px;pointer-events:none}#vt button{pointer-events:auto}#vt span{width:8px}#work.build #vt{top:auto;bottom:34px}
+#vt button{background:var(--bg);color:var(--ink);min-height:32px;padding:3px 11px;font-size:14px;box-shadow:0 0 0 1px var(--line)}#vt button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+#strip{border-top:1px solid var(--line);padding:7px 14px;display:grid;grid-template-columns:repeat(8,auto);justify-content:space-between;gap:2px 12px;overflow-x:auto}#strip div{line-height:1.2;white-space:nowrap;min-width:max-content}#strip b{display:block;font-size:16px}#strip span{font-size:13px;color:var(--dim)}
+#load{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#17212b;font-size:18px;padding:20px}
+.parts{list-style:none;margin:0;padding:0;display:grid;gap:1px}
+.parts button{width:100%;display:flex;gap:8px;align-items:center;background:none;text-align:left;padding:5px 8px;font-weight:500;min-height:34px}
+.parts button:hover{background:var(--soft)}.parts button.sel{background:var(--ink);color:var(--bg)}
+.parts .k{padding-left:20px}.parts svg{flex:none;width:18px;height:18px}.parts em{margin-left:auto;font-style:normal;font-size:13px;opacity:.75;white-space:nowrap}
+.add{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);padding:5px 8px;flex:none}.add button{flex:1 0 auto;background:none;font-weight:500;padding:4px 7px;font-size:13px;line-height:1.15;display:grid;justify-items:center;gap:3px;min-height:48px;white-space:nowrap}.add button:hover{background:var(--soft)}.add svg{width:20px;height:20px}
+.f{display:grid;grid-template-columns:minmax(0,1fr) 78px 26px;gap:0 8px;align-items:center;margin-bottom:8px}
+.f label{grid-column:1/-1;font-size:14px;color:var(--dim)}.f i{font-style:normal;font-size:13px;color:var(--dim)}
+.f input[type=number]{padding:3px 6px}.f.w{grid-template-columns:1fr}
+.row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#odds{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}#odds b{font-size:40px;line-height:1}
+.chk{list-style:none;margin:0;padding:0}.chk li{display:grid;grid-template-columns:18px 1fr;gap:8px;padding:7px 0;border-top:1px solid var(--line);font-size:14px;line-height:1.35}
+.chk svg{width:16px;height:16px;margin-top:2px}.chk button{min-height:30px;padding:3px 10px;margin-top:5px;font-size:14px}
+hr{border:0;border-top:1px solid var(--line);margin:0;width:100%}
+</style>
+<style>
+#home{overflow-y:auto;scroll-behavior:smooth}#home .w{max-width:1240px;margin-inline:auto;padding-inline:max(16px,4vw)}
+#hero{position:relative;min-height:min(80vh,720px);display:flex;align-items:flex-end;color:#fff;background:#51713a url(img-hero.jpg) 66% 30%/cover}
+#hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#13200ddb 0,#13200d99 38%,#13200d00 66%),linear-gradient(0deg,#13200d90,#13200d00 45%)}
+#hero .w{position:relative;width:100%;padding-block:56px}#hero h1{font-size:clamp(38px,6vw,68px);line-height:1.02;max-width:11ch;letter-spacing:-.01em}#hero p{font-size:19px;max-width:42ch;margin:18px 0 24px}
+#home .cta{min-height:50px;padding:10px 24px;font-size:18px}#hero .alt{background:#ffffff24;color:#fff}#hero .alt:hover{background:#ffffff3d}
+.ft{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:clamp(20px,5vw,72px);align-items:center;padding-block:clamp(36px,6vw,76px)}.ft:nth-of-type(even) figure{order:-1}.ft:nth-of-type(even){grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.ft figure{margin:0}.ft img{display:block;width:100%;height:auto;border-radius:10px}.ft h2,#home h2{font-size:clamp(27px,3.4vw,40px);line-height:1.08}.ft p{font-size:17px;margin:14px 0 18px}.ft ul{margin:0 0 20px;padding-left:20px}.ft li{margin:5px 0}
+.bd{background:#17212b;color:#f4f2ec;padding-block:clamp(36px,5vw,64px)}.bd p{max-width:60ch;margin-top:12px;color:#c5ccd1}.nb{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:24px 40px;margin-top:28px}.nb b{display:block;font-size:46px;line-height:1.05}.nb span{color:#c5ccd1}.bd button{background:#ffffff1f;color:#fff;margin-top:26px}.bd button:hover{background:#ffffff36}
+.sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:24px}.sm button{padding:0;text-align:left;background:#fff;color:#17212b;border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--line);display:block}.sm button:hover{background:#fff;box-shadow:0 0 0 2px var(--hot)}.sm img{width:100%;height:auto;display:block}.sm span{display:block;padding:4px 16px 16px;font-weight:500;font-size:15px;color:#56616b}.sm b{display:block;font-size:18px;color:#17212b}
+#home footer{border-top:1px solid var(--line);padding-block:32px 48px;margin-top:clamp(40px,6vw,76px)}#home footer div.w{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(2,minmax(0,1fr));gap:24px 40px}footer b{display:block;margin-bottom:6px}footer a,footer .lk{display:block;background:none;padding:3px 0;min-height:30px;color:var(--ink);font-weight:500;text-decoration:none;text-align:left}footer a:hover,footer .lk:hover{text-decoration:underline;background:none}
+@media(max-width:760px){.ft,.ft:nth-of-type(even){grid-template-columns:minmax(0,1fr)}.ft:nth-of-type(even) figure{order:0}#home footer div.w{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#home footer div.w>:first-child{grid-column:1/-1}#hero{min-height:78vh;background-size:auto 64%;background-position:67% 0;background-repeat:no-repeat;background-color:#33481f}#hero::before{background:linear-gradient(0deg,#1c2b11 38%,#1c2b1199 56%,#1c2b1100 78%)}}
+.join{display:flex;flex-wrap:wrap;gap:20px 48px;align-items:center;justify-content:space-between;padding-top:clamp(40px,6vw,76px)}.join p{font-size:17px;margin-top:10px;max-width:56ch}
+</style>
+<main id="home">
+ <section id="hero"><div class="w"><h1>Design it. Fly it. Build it.</h1><p>SkyFletch takes a model rocket from first sketch to launch day: a 3D workshop, a physics-based test flight, and a manual that shows you how to make it.</p><div class="row"><button class="go cta" data-go="build">Start building</button><button class="cta alt" data-demo>Watch a launch</button></div></div></section>
+ <div class="w">
+ <section class="ft"><div><h2>A rocket workshop in 3D</h2><p>Snap on nose cones, fins, motors and parachutes, then drag any edge to resize it.</p><ul><li>Cutaway view with live dimensions</li><li>Balance and stability checked as you work</li><li>One-click fixes when something won’t fly</li><li>Already have a CAD model? Import it and fly it</li></ul><div class="row"><button data-go="build">Open the workshop</button><button data-cad>Import a CAD file</button></div></div><figure><img src="img-build.jpg" alt="Cutaway of a rocket’s tail with fin dimensions" width="1020" height="736"></figure></section>
+ <section class="ft"><div><h2>Test flights with real physics</h2><p>Choose from 946 motors with measured thrust curves, set the wind, and press launch.</p><ul><li>Speed, forces and altitude, moment by moment</li><li>Wind that pushes the rocket and its parachute</li><li>100 varied flights to show how often it lands safely</li></ul><button data-go="fly">Go to the launch field</button></div><figure><img src="img-fly.jpg" alt="Rocket descending under a parachute over farmland" width="1116" height="900" loading="lazy"></figure></section>
+ <section class="ft"><div><h2>A manual for your exact design</h2><p>Every step, picture and measurement comes from the rocket you drew.</p><ul><li>Materials list with price ranges</li><li>A tuner that works to your altitude, flight time and budget</li><li>Full-size fin templates to print</li></ul><button data-go="instructions">See the instructions</button></div><figure><img src="img-manual.jpg" alt="Manual page showing how to build a motor mount" width="1220" height="460" loading="lazy"></figure></section>
+ </div>
+ <section class="bd"><div class="w"><h2>Built on data from real rockets</h2><p>We rebuilt 14 university rockets from their published fins, bodies and weights, flew them here, and compared the altitude with what their altimeters recorded.</p><div class="nb"><div><b>14</b><span>real flights, from 1,500 to 30,500 feet</span></div><div><b>4.6%</b><span>average difference in altitude, and never more than 10%</span></div><div><b>946</b><span>motors, each with its own published record</span></div></div><button data-go="accuracy">See the data</button></div></section>
+ <section class="w" style="padding-top:clamp(36px,6vw,76px)"><h2>Start from a finished rocket</h2><div class="sm" id="hsm"></div></section>
+ <section class="w join"><div><h2>Keep your rockets, and show them off</h2><p>A free account saves your designs so you can open them on any computer. Share the ones you are proud of in the gallery.</p></div><div class="row"><button class="go cta" data-go="account">Sign up</button><button class="cta" data-go="gallery">See the gallery</button></div></section>
+ <footer><div class="w"><div><b>SkyFletch</b><p class="dim" style="font-size:15px;max-width:46ch">A free tool for learning and planning. Simulations are estimates. Follow your national safety code and have an experienced flyer check your rocket before launch. Your designs stay in your own browser unless you save them to an account.</p></div><div><b>Explore</b><button class="lk" data-go="build">Build</button><button class="lk" data-go="fly">Fly</button><button class="lk" data-go="results">Results</button><button class="lk" data-go="instructions">Instructions</button><button class="lk" data-go="gallery">Gallery</button><button class="lk" data-go="accuracy">Data</button><button class="lk" data-go="account">Account</button></div><div><b>Data and safety</b><a href="https://www.thrustcurve.org">Motor data: ThrustCurve.org</a><a href="https://www.nar.org">National Association of Rocketry</a></div></div><p class="w" style="margin-top:28px">Made By: Abhi N</p></footer>
+</main>
+<div id="work" hidden>
+<aside id="left">
+ <section id="lbuild"><div class="hd"><h2>Parts</h2><span class="dim" id="pmass"></span></div><ul class="parts" id="tree"></ul></section>
+ <section id="lfly" hidden><h2 style="margin-bottom:10px">Launch conditions</h2><div id="envf"></div></section>
+</aside>
+<main id="view"><div class="add" id="adds" role="toolbar" aria-label="Add a part"></div><div id="stage"><canvas id="gl" aria-label="3D view of the rocket"></canvas><svg id="dims" aria-hidden="true"></svg>
+ <div id="load">Opening the workspace…</div>
+ <div id="vt"></div>
+ <style>
+ #ctl{position:absolute;left:12px;right:12px;bottom:12px;background:var(--bg);border-radius:8px;padding:10px 14px;display:grid;gap:6px}
+ #tl{position:relative;height:34px}#tl input{position:absolute;inset:0 0 auto}#tl span{position:absolute;top:21px;font-size:13px;line-height:1;color:var(--dim);transform:translateX(-50%);white-space:nowrap}
+ #tl i{position:absolute;top:3px;width:2px;height:17px;background:var(--ink);opacity:.5;pointer-events:none}
+ #count{position:absolute;inset:0;display:grid;place-content:center;font-size:clamp(90px,18vw,190px);font-weight:700;color:#fff;text-shadow:0 3px 24px #0007;pointer-events:none}
+ #say{position:absolute;top:62px;left:50%;transform:translateX(-50%);background:#17212b;color:#fff;border-radius:6px;padding:6px 14px;font-weight:600;font-size:17px;white-space:nowrap;pointer-events:none}
+ </style>
+ <style>#windb{position:absolute;right:12px;top:58px;display:grid;grid-template-columns:44px auto;gap:0 10px;align-items:center;background:var(--bg);border-radius:8px;padding:8px 14px 8px 8px;line-height:1.2;max-width:230px}#windb svg{width:44px;height:44px;grid-row:1/4}#windb b{font-size:20px}#windb span{font-size:13px;color:var(--dim)}#windb #wtxt{color:var(--ink);font-size:14px}#windb.over #wgnd{color:var(--hot);font-weight:600}@media(max-width:900px){#say{top:150px}}</style>
+ <div id="windb" hidden><svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="none" stroke="var(--line)" stroke-width="2"/><g id="warr" style="transform-origin:22px 22px"><path d="M22 6l8 13h-5v18h-6V19h-5z" fill="var(--hot)"/></g></svg><b id="wspd"></b><span id="wtxt"></span><span id="wgnd"></span></div>
+ <div id="count" hidden></div><div id="say" hidden></div>
+ <div id="ctl" hidden><div class="row"><button class="go" id="launch">Launch</button><button id="play" disabled>Pause</button><select id="speed" aria-label="Playback speed" style="width:auto"><option value=".1">0.1× speed</option><option value=".25">0.25× speed</option><option value="1" selected>1× speed</option><option value="2">2× speed</option><option value="5">5× speed</option><option value="15">15× speed</option></select><label class="row"><input type="checkbox" id="snd">Sound</label><b id="clock" style="margin-left:auto;font-size:18px">T+0.0 s</b></div>
+ <div id="tl"><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Flight time"></div></div>
+</div><div id="strip"></div></main>
+<aside id="right">
+ <section id="rbuild">
+  <div id="insp"></div><hr style="margin:14px 0">
+  <div class="hd"><h2>Motor</h2><button id="pick">Change motor</button></div><div id="mot" style="margin:8px 0 14px"></div><hr style="margin-bottom:14px">
+  <h2 style="margin-bottom:8px">Will it fly?</h2><div id="odds"></div><ul class="chk" id="checks" style="margin-top:10px"></ul>
+ </section>
+ <style>
+ #tele .big{font-size:44px;font-weight:700;line-height:1}#tele dl{margin:10px 0 0;display:grid;grid-template-columns:1fr auto;gap:0}
+ #tele dt,#tele dd{margin:0;padding:4px 0;border-top:1px solid var(--line);font-size:14px}#tele dd{font-weight:600;text-align:right}#tele dt{color:var(--dim)}
+ #tele svg{width:100%;height:84px;display:block;margin-top:10px}
+ </style>
+ <section id="tele" hidden></section>
+</aside>
+</div>
+
+<style>
+.page{overflow-y:auto;padding:24px max(16px,4vw) 60px}.page>*{max-width:1240px;margin-inline:auto}
+.page h2{font-size:26px;margin-bottom:6px}.page section{margin-top:36px}.page section:first-child{margin-top:0}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,40%),1fr));gap:16px 24px;margin-top:16px}.figs b{display:block;font-size:30px;line-height:1.1}.figs span{color:var(--dim)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:28px 36px}
+.plot{width:100%;height:250px;display:block;touch-action:pan-y}.plot text{fill:var(--dim);font:500 13px Barlow,sans-serif}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:7px 10px 7px 0;border-top:1px solid var(--line);text-align:right;white-space:nowrap}th{color:var(--dim);font-weight:500}th:first-child,td:first-child{text-align:left}
+.bars div{display:grid;grid-template-columns:150px 1fr 60px;gap:10px;align-items:center;padding:4px 0}.bars i{display:block;height:16px;background:var(--blue);border-radius:2px}
+.page p{max-width:70ch}.page ul{max-width:70ch;padding-left:20px}.page li{margin:5px 0}
+dialog{border:0;border-radius:10px;background:var(--bg);color:var(--ink);padding:20px;width:min(920px,calc(100vw - 24px));max-height:88vh;overflow:auto}dialog::backdrop{background:#0b1218aa}
+#mlist tr{cursor:pointer}#mlist tbody tr:hover{background:var(--soft)}
+@media(max-width:900px){html,body{height:auto}#app{display:block}#work{display:flex;flex-direction:column}#view{order:-1}#stage{flex:none;height:56vh;min-height:400px}#work>aside{overflow:visible;border:0!important;border-bottom:1px solid var(--line)!important}#right{order:0}#left{order:1}#dname{width:140px}#bar{gap:6px 10px}.bars div{grid-template-columns:110px 1fr 54px}button{min-height:42px}#strip{gap:2px 18px}}
+</style>
+<div class="page" id="results" hidden>
+ <section><h2 id="rhead">Flight results</h2><p class="dim" id="rsub"></p><div class="figs" id="figs"></div></section>
+ <section><div class="hd"><h2>Flight data</h2><button id="csv">Export CSV</button></div><p class="dim">Point at any chart to read all of them at the same moment.</p><div class="two" id="charts" style="margin-top:14px"></div></section>
+ <section class="two"><div><h2>100 flights, varied</h2><p class="dim" id="mctxt"></p><svg class="plot" id="scatter" style="height:330px;margin-top:10px" role="img" aria-label="Landing positions"></svg></div>
+ <div><h2>Where the drag comes from</h2><p class="dim" id="dragtxt"></p><div class="bars" id="drag" style="margin-top:14px"></div><h3 style="margin:24px 0 4px">Drag coefficient and center of pressure by speed</h3><svg class="plot" id="cdm"></svg></div></section>
+ <section class="two"><div><h2>Events</h2><div class="scroll" style="margin-top:8px"><table id="evs"></table></div></div>
+ <div><h2>Match it to a real flight</h2><p>Flew this rocket? Enter the altitude your altimeter recorded, with the launch conditions set to that day. SkyFletch works out the drag your rocket really has and uses it for every later prediction.</p><div class="row" style="margin-top:12px"><input id="calalt" type="number" min="1" style="width:130px" aria-label="Measured altitude"><span id="calu"></span><button class="go" id="caldo">Calibrate</button><button id="calclr">Clear</button></div><p id="calmsg" style="margin-top:10px"></p></div></section>
+</div>
+
+<style>
+#instructions h2{margin:0}#cover .pic{border-radius:8px;overflow:hidden}.pic{position:relative;background:#f3f6f8;border-radius:6px;overflow:hidden;color:#1c262e}.pic+.pic{margin-top:10px}.pic img{display:block;width:100%;height:100%;object-fit:cover}.pic>svg{display:block;width:100%}.pic>img+svg{position:absolute;inset:0;height:100%}.dia{font:600 18px Barlow,Arial,sans-serif}.wait{background:linear-gradient(#eef2f4,#e2e8ec)}
+.mh{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(280px,1fr);gap:24px;align-items:start}.mh h1{font-size:34px}#tot{display:flex;flex-wrap:wrap;gap:6px 34px;margin:16px 0}#tot b{display:block;font-size:40px;line-height:1.05}#tot b.s{font-size:22px;line-height:1.8}#tot span{color:var(--dim)}
+.bx{background:var(--soft);border-radius:8px;padding:14px 16px}.bx .f{grid-template-columns:minmax(0,1fr) 84px 14px;margin:8px 0 10px}
+.mt td,.mt th{text-align:left;white-space:normal;vertical-align:middle}.mt .pr{white-space:nowrap;font-weight:600;text-align:right}.mt .hv,.mt th:last-child{text-align:center;width:74px}.mt th:nth-child(4){text-align:right}.mt .th{width:104px;padding-right:12px}.mt .th div{width:92px;height:53px;background:#fff;border-radius:4px;overflow:hidden}.mt .th img{width:100%;display:block}.mt .gr td{font-weight:700;padding-top:20px;border:0;font-size:17px}.mt .own{color:var(--dim)}.mt .own .pr{text-decoration:line-through;font-weight:500}.mt .hv input{width:20px;height:20px}
+.step{border-top:2px solid var(--ink);padding-top:16px}.sh{display:flex;gap:14px;align-items:center;margin-bottom:14px}.sh h2{flex:1}.no{font-size:38px;font-weight:700;color:var(--hot);line-height:1;min-width:30px}.sb2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:26px;align-items:start}.step ol{margin:0;padding-left:22px}.step li{margin:0 0 9px}.ck{margin-top:14px;background:var(--soft);border-radius:6px;padding:10px 12px}.note{font-size:15px}
+#dtune{width:min(620px,calc(100vw - 24px))}#dtb td{white-space:normal}#dtb>.row:last-child{position:sticky;bottom:-20px;background:var(--bg);padding:12px 0 14px;margin-bottom:-14px}#steps{margin-top:36px}
+@media(max-width:900px){.mh,.sb2{grid-template-columns:minmax(0,1fr)}.mt .use{display:none}.mt .th{width:66px;padding-right:8px}.mt .th div{width:58px;height:34px}.mt .hv,.mt th:last-child{width:50px;padding-right:0}#bar nav{overflow-x:auto;max-width:100%}#bar nav button{flex:none}}
+</style>
+<div class="page" id="instructions" hidden><div id="manual">
+ <section><div class="mh"><div><h1 id="mlhead"></h1><p id="mlsub" style="margin:8px 0 14px"></p><div id="cover"><div class="pic wait" style="aspect-ratio:3/1"></div></div></div>
+ <div><div id="tot"></div><div class="bx noexp"><h3>Change the price</h3><div class="f"><label for="mbudn">Most I want to spend</label><input type="range" id="mbud" step="5" aria-label="Budget slider"><input type="number" id="mbudn" min="0" step="any"><i>$</i></div><button class="go" id="mtune">Tune my rocket to this price</button><p class="dim" style="font-size:14px;margin-top:8px">You see every change first. Altitude and flight time goals from Build are kept, even if they cost more.</p></div><div class="row noexp" style="margin-top:12px"><button id="msave">Save the manual</button><button id="mfin">Fin template</button></div><p id="msmsg" class="dim noexp" style="font-size:14px;margin-top:6px"></p></div></div></section>
+ <section><h2>Materials</h2><p class="dim" style="margin:6px 0 4px">Tick what you already have and it comes off the price. Prices are estimates in US dollars from shop listings checked in December 2026, without shipping, tax or the hazardous-material fee some motors carry.</p><div id="mats"></div></section>
+ <section class="bx" id="safe"><h3>Before you start</h3><p style="margin-top:6px;max-width:80ch">Work with an experienced adult or a rocketry club. Wear safety glasses when cutting, gloves with epoxy, and a mask when sanding. Never make, drill or alter a motor. Follow the National Association of Rocketry safety code.<span id="hpn"> <b>This is a high-power rocket:</b> in the US, its motor can only be bought and flown by a certified adult, at a launch with FAA approval.</span></p></section>
+ <div id="steps"></div></div></div>
+
+<style>
+#acc h1,#gallery h1{font-size:34px}.asplit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(24px,5vw,72px);align-items:start}.abox{max-width:430px;width:100%}.abox>p{margin:8px 0 16px}.abox fieldset{border:0;margin:0;padding:0}.abox fieldset:disabled{opacity:.6}
+.af{display:block;font-weight:600;margin-top:14px}.af input{display:block;min-height:44px;margin-top:4px;font-size:16px;font-weight:500;padding:6px 12px}.hint{font-size:14px;color:var(--dim);margin-top:4px}.agree{margin-top:16px}.abox .cta{width:100%;min-height:48px;font-size:17px;margin-top:18px}#amsg{min-height:22px;margin:10px 0}
+.tl{background:none;padding:4px 0;color:var(--blue);min-height:30px;text-decoration:underline;text-underline-offset:3px}.tl:hover{background:none}.off{background:var(--soft);border-radius:8px;padding:12px 14px}
+.asplit aside{background:#17212b;color:#f4f2ec;border-radius:10px;overflow:hidden}.asplit aside img{display:block;width:100%;height:210px;object-fit:cover;object-position:66% 30%}.asplit aside div{padding:22px 26px 26px}.asplit aside h2{font-size:22px}.asplit aside h3{margin:18px 0 4px}.asplit aside p,.asplit aside li{color:#cfd5d9}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:22px;margin-top:18px}.gal article{border-radius:10px;overflow:hidden;box-shadow:0 0 0 1px var(--line);display:flex;flex-direction:column}.gal article>div{padding:12px 16px 16px;display:grid;gap:5px}.gal article b{font-size:18px;overflow-wrap:anywhere}.gal .row{margin-top:5px}.gal .row .tl{margin-left:auto;color:var(--dim)}.pc{background:linear-gradient(#cfe4f1,#eef5f8);border-radius:0;padding:0;height:130px;width:100%}.pc:hover{background:linear-gradient(#bfdcee,#e6f1f6)}.pc svg{width:100%;height:100%;display:block}
+.src td:nth-child(2),.src th:nth-child(2),.src td:nth-child(4),.src th:nth-child(4),.src td:last-child,.src th:last-child{text-align:left;padding-left:24px}.srcb{position:sticky;bottom:-60px;background:var(--bg);padding:12px 0}dialog>.hd{position:sticky;top:-20px;z-index:2;background:var(--bg);margin:-20px -20px 0;padding:14px 20px}.fl svg{width:74px;height:40px;display:block}.fl td{vertical-align:middle}.fl td small{display:block;font-size:14px;color:var(--dim)}.fl td:nth-child(4),.fl th:nth-child(4){text-align:right!important}.fl td:last-child,.fl th:last-child{text-align:right!important}.gbar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 10px}.gbar input{flex:1 1 220px;max-width:360px}.gbar select{width:auto}.gbar .go{margin-left:auto}summary{cursor:pointer;color:var(--dim)}
+@media(max-width:900px){#bar.home nav,#bar.mem nav{order:3;width:100%}#bar.home #gob{display:none}.asplit{grid-template-columns:minmax(0,1fr)}.gbar .go{margin-left:0}}
+</style>
+<div class="page" id="account" hidden><div id="acc"></div></div>
+<div class="page" id="gallery" hidden><h1>Gallery</h1><p class="dim" style="margin-top:6px;max-width:1240px">Rockets shared by people who use SkyFletch. Opening one gives you your own copy.</p><div class="gbar"><input id="galq" type="search" placeholder="Search by name" aria-label="Search by name"><select id="gals" aria-label="Sort"><option value="updated_at">Newest first</option><option value="altitude_m">Highest first</option></select><button class="go" id="galshare">Share my rocket</button></div><p id="galn" role="status"></p><div class="gal" id="gal"></div><div style="margin-top:22px"><button id="galm" hidden>Show more</button></div></div>
+
+<div class="page" id="accuracy" hidden>
+ <section><h2>14 real rockets, 14 real flights</h2><p>University teams published the fins, bodies, weights and motors of these rockets, along with the altitude each one recorded. SkyFletch flew all 14 from those measurements. It was off by 4.6% on average and 9.9% at worst.</p>
+ <div class="scroll" style="margin-top:14px"><table class="src fl"><thead><tr><th>Rocket</th><th>Fins</th><th>Fin size</th><th>Flew to</th><th>SkyFletch says</th><th>Difference</th></tr></thead><tbody id="flt"></tbody></table></div>
+ <p style="margin-top:12px">Want one of these fin shapes? Click the fins on your rocket in Build and choose “Copy fins from a real rocket”. They are scaled to fit your body tube.</p>
+ <details style="margin-top:10px"><summary>How this was worked out</summary><p style="margin-top:8px">Measurements and flight records come from the open-source <a href="https://github.com/RocketPy-Team/RocketPy">RocketPy project</a>, shared there with each team’s permission. Drag came only from each rocket’s shape, and nothing was adjusted to match the results. Fin thickness and paint were not published, so every rocket was given 4 mm rounded fins and regular paint. Launch-day weather records were used for eight flights, the team’s own wind figures for one, and typical weather for the other five. Rockets with air brakes or fully liquid engines were left out, because SkyFletch does not model them.</p></details></section>
+ <section><h2>Data from 900+ motor records</h2><p>SkyFletch flies 946 motors from 23 makers. Each uses its own published thrust curve and weights, collected by <a href="https://www.thrustcurve.org">ThrustCurve.org</a>, and 934 of them are certified by a national rocketry organization. Find any motor below and open its record.</p>
+ <div class="row" style="margin:16px 0 8px"><input id="srcq" type="search" placeholder="Search, for example Estes or G80" aria-label="Search motor records" style="max-width:360px"><span class="dim" id="srcn" role="status"></span></div><div class="scroll"><table class="src"><thead><tr><th>Motor</th><th>Class</th><th>Total impulse</th><th>Certified by</th><th>Record</th></tr></thead><tbody id="srct"></tbody></table></div><div class="row srcb"><button id="srcm">Show more</button><button id="srcl" hidden>Show less</button></div></section>
+ <section class="two"><div><h2>What is inside</h2><ul><li>Extended Barrowman method for lift and stability, with body lift at an angle</li><li>Drag from skin friction, paint roughness, nose shape, fins, base and rail buttons, through supersonic</li><li>Pitch, yaw and roll motion solved by fourth-order Runge–Kutta steps of 5 milliseconds or less</li><li>Standard atmosphere adjusted for your field’s elevation and temperature, wind that grows with height, and gusts</li><li>Fin flutter speed from the corrected NACA TN 4197 formula</li></ul></div>
+ <div><h2>What it does not do</h2><ul><li>Single stage only: no boosters, air starts or pods</li><li>No airflow simulation (CFD) or structural analysis beyond fin flutter</li><li>Your rocket can miss its prediction by 10% or more. Flew it? Use “Match it to a real flight” on the Results page</li><li>Speeds near Mach 1 are the least certain; treat them as estimates</li><li>Material densities and stiffness are typical values. Weigh your real parts and type the weights in</li><li>The launch success figure comes from simulated variation, not from records of real launches</li></ul><p>Use it to design and to learn. Before you launch, measure the real balance point, follow your national safety code, and have an experienced flyer check the rocket.</p></div></section>
+</div>
+</div>
+
+<dialog id="dmot"><div class="hd"><h2>Choose a motor</h2><button data-x>Close</button></div>
+<div class="row" style="margin:14px 0"><input id="mq" placeholder="Search, for example F42 or Estes" style="flex:1 1 200px" aria-label="Search motors"><select id="mc" style="width:auto" aria-label="Impulse class"></select><label class="row"><input type="checkbox" id="mfit" checked>Fits my mount</label><label class="row"><input type="checkbox" id="mok" checked>In production</label></div>
+<div class="row" style="margin-bottom:10px"><button class="go" id="msweep">Fly them all</button><span class="dim" id="mmsg">Predicts altitude for each motor in the list.</span></div>
+<div class="scroll"><table id="mlist"><thead></thead><tbody></tbody></table></div></dialog>
+<style>
+#dcad{width:min(760px,calc(100vw - 24px))}#cadb{--cadfill:light-dark(#aab3ba,#59636c)}#cadb h3{margin:18px 0 6px}#cadb>:first-child{margin-top:16px}.vh{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}
+.drop{display:grid;place-content:center;justify-items:center;gap:4px;min-height:150px;border:2px dashed var(--dim);border-radius:10px;cursor:pointer;position:relative}.drop b{font-size:19px}.drop span{color:var(--dim)}.drop:hover,.drop.on,.drop:focus-within{border-color:var(--hot);background:var(--soft)}
+.cl{margin:6px 0 0;padding-left:20px}.cl li{margin:4px 0}.cerr{background:var(--soft);border-radius:8px;padding:12px 14px;margin:16px 0;font-weight:600}.cimg canvas{display:block;outline:0 solid var(--cadfill);width:100%;height:190px;color:var(--hot);background:light-dark(#f1f4f6,#24282c);border-radius:8px}.cimg p{font-size:14px;margin-top:6px}.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.cset{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0 10px;align-items:end}.cset label{flex:1 1 150px;font-size:14px;color:var(--dim)}.cset select,.cset input{color:var(--ink);min-height:40px;font-size:16px}.ct{border-collapse:collapse;width:100%}#cadb .ct td{white-space:normal;text-align:left;padding:6px 0;border-top:1px solid var(--line);vertical-align:top}#cadb .ct td:first-child{width:120px;font-weight:600;padding-right:10px}.cft{margin:20px 0 8px}
+.cbusy{display:grid;place-items:center;gap:16px;padding:48px 10px;text-align:center}.cbusy i{width:34px;height:34px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--hot);animation:csp 1s linear infinite}@keyframes csp{to{transform:rotate(1turn)}}
+</style><dialog id="dcad" aria-label="Import a CAD file"><div class="hd"><h2>Import a CAD file</h2><button data-x>Close</button></div><div id="cadb"></div></dialog>
+<dialog id="dtune"><div id="dtb"></div></dialog>
+<dialog id="dfile"><div class="hd"><h2>Designs</h2><button data-x>Close</button></div>
+<h3 style="margin:16px 0 8px">Bring in a rocket you already made</h3><div class="row"><button class="go" data-cad>Import a CAD file</button><span class="dim">STEP, STL, OBJ, 3MF, IGES or OpenRocket</span></div>
+<h3 style="margin:20px 0 8px">Start from a sample</h3><div class="row" id="samples"></div>
+<h3 style="margin:20px 0 8px">Saved in this browser</h3><div id="saved"></div><div class="row" style="margin-top:8px"><button class="go" id="savenow">Save this design</button><span id="dacct"></span></div>
+<h3 style="margin:20px 0 8px">Take it with you</h3><div class="row"><button id="xork">OpenRocket file (.ork)</button><button id="xjson">Design file</button><button id="xfin">Fin template, full size</button><button id="xstl">Nose cone for 3D printing (STL)</button><label class="row" style="background:var(--soft);border-radius:6px;padding:6px 12px;font-weight:600;cursor:pointer">Open a design file<input type="file" id="imp" accept=".json,.ork,application/json" hidden></label></div><p id="fmsg" class="dim" style="margin-top:10px"></p><textarea id="ftxt" rows="6" hidden readonly aria-label="File contents"></textarea></dialog>
+
+<script src="vendor/three.min.js"></script>
+<script src="physics.js"></script><script src="presets.js"></script><script src="ork.js"></script>
+<script src="scene.js"></script><script src="tune.js"></script><script src="manual.js"></script><script src="flown.js"></script><script src="cad.js"></script><script src="app.js"></script><script src="import.js"></script><script src="config.js"></script><script src="account.js"></script>
+</body></html>
