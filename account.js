@@ -42,7 +42,7 @@ function account() {
   const up = mode === 'up', re = mode === 'reset';
   el.innerHTML = `<div class="asplit"><div class="abox"><h1>${up ? 'Create your account' : re ? 'Reset your password' : 'Welcome back'}</h1>
   <p class="dim">${up ? 'Keep your rockets in one place and open them on any computer.' : re ? 'Enter your email and we will send you a link to choose a new one.' : 'Log in to open your saved rockets.'}</p>
-  ${on ? '' : '<p class="off"><b>Sign-up is not open yet.</b> It opens once this site is on its own web address with accounts switched on. Until then, your rockets save in this browser.</p>'}
+  ${on ? '' : '<p class="off"><b>Sign-up is not open yet.</b> Until it opens, your rockets save in this browser.</p>'}
   <form id="af"><fieldset ${on ? '' : 'disabled'}>${up ? fld('aun', 'Username', 'text', 'username', 'pattern="[A-Za-z0-9_]{3,20}" maxlength="20" title="3 to 20 letters, numbers or underscores"') + '<p class="hint">Shown on rockets you share. Do not use your full name.</p>' : ''}${fld('aem', 'Email', 'email', 'email')}${re ? '' : fld('apw', 'Password', 'password', up ? 'new-password' : 'current-password', up ? 'minlength="8"' : '')}${up ? '<p class="hint">At least 8 characters.</p><label class="row agree"><input type="checkbox" id="aok" required>I am 13 or older</label>' : ''}
   <button class="go cta">${up ? 'Create account' : re ? 'Send the link' : 'Log in'}</button></fieldset><p id="amsg" role="status"></p></form>
   <p>${up ? 'Already have an account? <button class="tl" data-m="in">Log in</button>' : re ? '<button class="tl" data-m="in">Back to log in</button>' : 'New here? <button class="tl" data-m="up">Create an account</button><br><button class="tl" data-m="reset">Forgot your password?</button>'}</p></div>
@@ -83,7 +83,7 @@ async function cloud(pub) { const D = APP.D, s = APP.sim(), m = APP.motor(), row
 
 // ---------- gallery ----------
 async function gallery(more) {
-  const g = $('gal'), n = $('galn'); if (!on) { g.innerHTML = ''; n.innerHTML = '<b>The gallery is not open yet.</b> It opens once this site is on its own web address with accounts switched on. Then rockets people share will show up here.'; $('galm').hidden = true; return; }
+  const g = $('gal'), n = $('galn'); if (!on) { g.innerHTML = ''; n.innerHTML = '<b>The gallery is not open yet.</b> Once accounts are switched on, rockets people share will show up here.'; $('galm').hidden = true; return; }
   if (!more) { page = 0; shared = []; g.innerHTML = ''; } n.textContent = 'Loading rockets…';
   try { await start(); let q = sb.from('designs').select(COLS + ',profiles(username)').eq('is_public', true).eq('hidden', false); const t = $('galq').value.trim(); if (t) q = q.ilike('name', '%' + t.replace(/[%_\\]/g, '\\$&') + '%'); const r = await q.order(sort, { ascending: false, nullsFirst: false }).order('id').range(page * PER, page * PER + PER - 1); if (r.error) throw r.error; page++; const k = shared.length, add = r.data.filter(x => okay(x)); shared.push(...add);
     g.insertAdjacentHTML('beforeend', add.map((r, i) => `<article><button class="pc" data-o="${k + i}" aria-label="Open ${esc(r.name)}">${pic(okay(r))}</button><div><b>${esc(r.name)}</b><p class="dim">${facts(r) || '&nbsp;'}</p><p>by ${esc(r.profiles ? r.profiles.username : 'someone')}</p><div class="row"><button data-o="${k + i}">Open a copy</button>${user && r.user_id === user.id ? '' : `<button class="tl" data-rp="${k + i}">Report</button>`}</div></div></article>`).join(''));
