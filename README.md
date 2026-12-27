@@ -11,18 +11,17 @@ Design, test-fly and build model rockets in the browser. These files are the who
 
 If you buy your own web address, pick a seller that includes free WHOIS privacy and turn it on, or your name and home address can be looked up.
 
-## 2. Switch on accounts and the gallery
-1. Create a free project at supabase.com. Turn on two-factor sign-in for your Supabase account too.
-2. Open SQL Editor, paste in all of `schema.sql`, and press Run. Do this once.
-3. Open Authentication > URL Configuration. Put your web address in Site URL, and add it under Redirect URLs.
-4. In the Authentication settings for email sign-in, set the minimum password length to 8.
-5. Open Settings > API Keys. Copy the project address and the **publishable** key into `config.js`, then upload that file again.
-6. Make a test account and try saving, sharing and logging out.
+## 2. Accounts and the gallery
+The database is set up and `config.js` points to it. Two settings live in the Supabase dashboard:
+- Authentication > Sign In / Providers > Email: "Confirm email" is off until an email sender is connected (see below).
+- Authentication > URL Configuration: Site URL and Redirect URLs hold the site's web address.
+
+To start again with a different Supabase project, run all of `schema.sql` once in its SQL Editor, set the two settings above, and copy its address and **publishable** key into `config.js`.
 
 **Never** put a secret key (`sb_secret_...`) or `service_role` key in these files, a message or a screenshot. It opens the whole database. The publishable key is meant to be public.
 
 ### Emails
-Until you connect an email sender, Supabase only emails people on your own Supabase team. Everyone else gets no confirmation or password link. Before inviting people, set up Custom SMTP in the Authentication settings. Use a sender address without your name. For a small test you can turn off "Confirm email" instead, but forgotten passwords then cannot be reset.
+Until you connect an email sender, Supabase only emails people on your own Supabase team. Everyone else gets no confirmation or password link. With "Confirm email" off, people can sign up without confirming their email, but a forgotten password cannot be reset and nobody proves they own the address they typed. To fix both, set up Custom SMTP in the Authentication settings with a sender address that does not show your name, then turn "Confirm email" back on.
 
 ### Looking after the gallery
 Reports appear in Table Editor > reports. To take a rocket down, open it in the designs table and set `hidden` to true. To remove a person, delete them in Authentication > Users.
